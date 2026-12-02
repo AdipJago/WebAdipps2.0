@@ -10,14 +10,13 @@ import TiltCard from "./components/TiltCard";
 import TouchEffects from "./components/TouchEffects";
 import GalleryFlip from "./components/GalleryFlip";
 import CursorTrail from "./components/CursorTrail";
-import DocumentaryIntro from "./components/DocumentaryIntro";
 
 const root = document.documentElement;
 
 // Memberi tahu script.js bahwa reveal diambil alih oleh lapisan React ini.
 root.dataset.fx = "on";
 // Intro dokumenter aktif kecuali pengunjung memilih "reduce motion".
-root.dataset.intro = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "off" : "playing";
+root.dataset.intro = "done";
 
 // Jaring pengaman: apa pun yang gagal, website harus tetap terbuka & terlihat.
 function endIntroFallback() {
@@ -44,7 +43,6 @@ class Safe extends Component {
 function App() {
   return (
     <Safe>
-      {root.dataset.intro === "playing" && <DocumentaryIntro />}
       <InteractiveBackground />
       <ScrollBlurShield />
       <SmoothScroll />
