@@ -9,7 +9,6 @@
    03. Custom Cursor
    04. Navbar (scroll state + scrollspy) & Mobile Menu
    05. Theme Toggle (Dark Mode)
-   05b. Music Player (Spotify)
    06. Reveal on Scroll (Intersection Observer)
    07. Hero Typing Effect
    08. Skills Progress Bar Animation
@@ -58,8 +57,7 @@
       digit.textContent = "100";
       barFill.style.width = "100%";
       // Jika intro dokumenter masih berjalan, tunggu sampai selesai.
-      if (introPlaying()) window.addEventListener("fx:intro-done", hide, { once: true });
-      else setTimeout(hide, introActive() ? 0 : 350);
+      setTimeout(hide, 350);
     };
     // Intro selesai lebih dulu daripada loader -> selesaikan loader sekarang.
     window.addEventListener("fx:intro-done", finish);
@@ -190,132 +188,6 @@
       const next = document.body.getAttribute("data-theme") === "dark" ? "light" : "dark";
       document.body.setAttribute("data-theme", next);
       try { localStorage.setItem("portfolio-theme", next); } catch (e) { /* storage unavailable, ignore */ }
-    });
-  }
-
-  /* --------------------------------------------------------------
-     05b. MUSIC PLAYER (Spotify embed, pojok kiri atas)
-  -------------------------------------------------------------- */
-  function initMusicPlayer() {
-    const toggle = $("#musicToggle");
-    const panel = $("#musicPanel");
-    const widget = $("#musicWidget");
-    const local = $("#musicLocal");
-    const frame = $("#musicFrame");
-    const hint = $("#musicHint");
-    if (!toggle || !panel) return;
-
-    const audio = new Audio();
-    audio.preload = "metadata";
-    let tracks = [];
-    let current = 0;
-    let started = false;
-
-    const fmt = (t) => {
-      if (!isFinite(t)) return "0:00";
-      const m = Math.floor(t / 60), s = Math.floor(t % 60);
-      return m + ":" + String(s).padStart(2, "0");
-    };
-
-    /* ---- Mode 2: Spotify embed (cadangan bila belum ada file lagu) ---- */
-    let embedLoaded = false;
-    function showSpotify() {
-      if (frame) frame.hidden = false;
-      if (hint) hint.hidden = false;
-      if (local) local.hidden = true;
-      if (embedLoaded || !frame) return;
-      embedLoaded = true;
-      const iframe = document.createElement("iframe");
-      iframe.src = frame.dataset.src;
-      iframe.title = "Playlist Spotify";
-      iframe.loading = "lazy";
-      iframe.allow = "autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture";
-      frame.appendChild(iframe);
-    }
-
-    /* ---- Mode 1: pemutar sendiri, lagu diputar penuh ---- */
-    const els = {
-      title: $("#mpTitle"), artist: $("#mpArtist"), seek: $("#mpSeek"),
-      cur: $("#mpCur"), dur: $("#mpDur"), play: $("#mpPlay"),
-      prev: $("#mpPrev"), next: $("#mpNext"), list: $("#mpList"),
-    };
-
-    function renderList() {
-      els.list.innerHTML = "";
-      tracks.forEach((t, i) => {
-        const li = document.createElement("li");
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.innerHTML = '<span class="n"></span><span class="t"></span>';
-        btn.querySelector(".n").textContent = i + 1;
-        btn.querySelector(".t").textContent = t.artist ? t.title + " — " + t.artist : t.title;
-        on(btn, "click", () => load(i, true));
-        li.appendChild(btn);
-        els.list.appendChild(li);
-      });
-    }
-
-    function load(i, autoplay) {
-      current = (i + tracks.length) % tracks.length;
-      const t = tracks[current];
-      audio.src = "/assets/music/" + encodeURIComponent(t.file);
-      els.title.textContent = t.title;
-      els.artist.textContent = t.artist || "";
-      els.seek.value = 0; els.cur.textContent = "0:00"; els.dur.textContent = "0:00";
-      $$("#mpList li").forEach((li, k) => li.classList.toggle("is-current", k === current));
-      if (autoplay) audio.play().catch(() => {});
-    }
-
-    function setupLocal() {
-      if (local) local.hidden = false;
-      renderList();
-      load(0, false);
-      on(els.play, "click", () => {
-        if (audio.paused) audio.play().catch(() => {}); else audio.pause();
-      });
-      on(els.prev, "click", () => load(current - 1, true));
-      on(els.next, "click", () => load(current + 1, true));
-      on(audio, "play", () => { els.play.textContent = "⏸"; els.play.setAttribute("aria-label", "Jeda"); });
-      on(audio, "pause", () => { els.play.textContent = "▶"; els.play.setAttribute("aria-label", "Putar"); });
-      on(audio, "loadedmetadata", () => { els.dur.textContent = fmt(audio.duration); });
-      on(audio, "timeupdate", () => {
-        els.cur.textContent = fmt(audio.currentTime);
-        if (audio.duration) els.seek.value = (audio.currentTime / audio.duration) * 100;
-      });
-      // lagu selesai sampai habis -> otomatis lanjut ke lagu berikutnya
-      on(audio, "ended", () => load(current + 1, true));
-      on(els.seek, "input", () => {
-        if (audio.duration) audio.currentTime = (els.seek.value / 100) * audio.duration;
-      });
-    }
-
-    /* Ambil daftar lagu; kosong/tidak ada -> pakai Spotify */
-    function start() {
-      if (started) return;
-      started = true;
-      fetch("/assets/music/playlist.json", { cache: "no-cache" })
-        .then((r) => (r.ok ? r.json() : Promise.reject()))
-        .then((data) => {
-          tracks = (data && data.tracks || []).filter((t) => t && t.file && t.title);
-          if (tracks.length) setupLocal(); else showSpotify();
-        })
-        .catch(showSpotify);
-    }
-
-    const setOpen = (open) => {
-      panel.classList.toggle("is-open", open);
-      panel.setAttribute("aria-hidden", String(!open));
-      toggle.setAttribute("aria-expanded", String(open));
-      toggle.setAttribute("aria-label", open ? "Tutup pemutar musik" : "Buka pemutar musik");
-      if (open) start();
-    };
-
-    on(toggle, "click", () => setOpen(!panel.classList.contains("is-open")));
-    on(document, "click", (e) => {
-      if (panel.classList.contains("is-open") && widget && !widget.contains(e.target)) setOpen(false);
-    });
-    on(document, "keydown", (e) => {
-      if (e.key === "Escape" && panel.classList.contains("is-open")) { setOpen(false); toggle.focus(); }
     });
   }
 
@@ -468,52 +340,26 @@
   function initLightbox() {
     const modal = $("#certLightbox");
     const img = $("#certLightboxImg");
-    const cap = $("#lbCaption");
-    const tag = $("#lbTag");
-    const title = $("#lbTitle");
     if (!modal) return;
 
-    const cap1 = (t) => (t ? t.charAt(0).toUpperCase() + t.slice(1) : "");
-    function show(src, alt, tagText, titleText) {
-      img.src = src;
-      img.alt = alt || "";
-      tag.textContent = tagText || "";
-      title.textContent = titleText || "";
-      tag.hidden = !tagText;
-      title.hidden = !titleText;
-      cap.hidden = !(tagText || titleText);
-      openModal(modal);
-    }
-    function reset() {
-      img.src = "";
-      tag.textContent = ""; title.textContent = ""; cap.hidden = true;
-    }
-
-    // Sertifikat
     $$("[data-cert-preview]").forEach((card) => {
       on(card, "click", () => {
-        const t = card.querySelector(".certificate-card__title")?.textContent.trim() || "";
-        show(card.dataset.certPreview, t, "Sertifikat", t);
+        img.src = card.dataset.certPreview;
+        img.alt = card.querySelector(".certificate-card__title")?.textContent || "";
+        openModal(modal);
       });
     });
 
-    // Foto galeri: tampilkan kategori + penjelasan kegiatan (caption foto)
-    $$(".gallery__item img").forEach((el) => {
+    // Gambar galeri & thumbnail project juga bisa dibuka (tajam, tanpa blur).
+    $$(".gallery__item img, .project-card__thumb img").forEach((el) => {
       on(el, "click", () => {
-        const fig = el.closest(".gallery__item");
-        show(el.currentSrc || el.src, el.alt, cap1(fig?.dataset.category), (el.alt || "").trim());
+        img.src = el.currentSrc || el.src;
+        img.alt = el.alt || "";
+        openModal(modal);
       });
     });
 
-    // Thumbnail project
-    $$(".project-card__thumb img").forEach((el) => {
-      on(el, "click", () => {
-        const t = el.closest(".project-card")?.querySelector("h3")?.textContent.trim() || el.alt || "";
-        show(el.currentSrc || el.src, el.alt, "Proyek", t);
-      });
-    });
-
-    bindModalDismiss(modal, reset);
+    bindModalDismiss(modal, () => { img.src = ""; });
   }
 
   /* --------------------------------------------------------------
@@ -611,7 +457,6 @@
     initCursor();
     initNavbar();
     initThemeToggle();
-    initMusicPlayer();
     initReveal();
     initTyping();
     initSkillBars();
