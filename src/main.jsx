@@ -1,3 +1,4 @@
+
 import { Component } from "react";
 import { createRoot } from "react-dom/client";
 
@@ -13,16 +14,31 @@ import CursorTrail from "./components/CursorTrail";
 
 const root = document.documentElement;
 
-// Memberi tahu script.js bahwa reveal diambil alih oleh lapisan React ini.
+// Animasi website tetap aktif
 root.dataset.fx = "on";
-// Intro dokumenter aktif kecuali pengunjung memilih "reduce motion".
+
+// Hanya animasi pembuka dokumenter yang dinonaktifkan
 root.dataset.intro = "done";
 
-// Jaring pengaman: apa pun yang gagal, website harus tetap terbuka & terlihat.
-}
 const revealAllFallback = () =>
-  document.querySelectorAll("[data-reveal], [data-reveal-text]").forEach((el) => el.classList.add("is-visible"));
-  render() { return this.state.failed ? null : this.props.children; }
+  document.querySelectorAll("[data-reveal], [data-reveal-text]")
+    .forEach((el) => el.classList.add("is-visible"));
+
+class Safe extends Component {
+  state = { failed: false };
+
+  static getDerivedStateFromError() {
+    return { failed: true };
+  }
+
+  componentDidCatch(err) {
+    console.warn("[fx] animasi dinonaktifkan:", err);
+    revealAllFallback();
+  }
+
+  render() {
+    return this.state.failed ? null : this.props.children;
+  }
 }
 
 function App() {
@@ -45,11 +61,16 @@ function mount() {
   const host = document.createElement("div");
   host.id = "fx-root";
   document.body.appendChild(host);
+
   createRoot(host).render(<App />);
 
-  setTimeout(() => { if (!window.__fxRevealReady) revealAllFallback(); }, 3500);
-  setTimeout(endIntroFallback, 11000);
+  setTimeout(() => {
+    if (!window.__fxRevealReady) revealAllFallback();
+  }, 3500);
 }
 
-if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", mount);
-else mount();
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", mount);
+} else {
+  mount();
+}
