@@ -19,24 +19,9 @@ root.dataset.fx = "on";
 root.dataset.intro = "done";
 
 // Jaring pengaman: apa pun yang gagal, website harus tetap terbuka & terlihat.
-function endIntroFallback() {
-  if (root.dataset.intro !== "playing") return;
-  root.dataset.intro = "done";
-  document.querySelectorAll(".doc-intro").forEach((el) => (el.style.display = "none"));
-  document.body.style.overflow = "";
-  window.dispatchEvent(new Event("fx:intro-done"));
 }
 const revealAllFallback = () =>
   document.querySelectorAll("[data-reveal], [data-reveal-text]").forEach((el) => el.classList.add("is-visible"));
-
-class Safe extends Component {
-  state = { failed: false };
-  static getDerivedStateFromError() { return { failed: true }; }
-  componentDidCatch(err) {
-    console.warn("[fx] animasi dinonaktifkan:", err);
-    endIntroFallback();
-    revealAllFallback();
-  }
   render() { return this.state.failed ? null : this.props.children; }
 }
 
