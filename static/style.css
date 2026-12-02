@@ -140,7 +140,7 @@ section { padding-block: var(--space-section); padding-inline: var(--space-gutte
    03. LOADER
 ---------------------------------------------------------------- */
 .loader {
-  position: fixed; inset: 0; z-index: 10001;
+  position: fixed; inset: 0; z-index: 9999;
   background: var(--c-black);
   color: var(--c-white);
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1.5rem;
@@ -473,3 +473,150 @@ section { padding-block: var(--space-section); padding-inline: var(--space-gutte
 a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visible {
   outline: 2px solid var(--c-accent); outline-offset: 3px;
 }
+
+/* ---------------------------------------------------------------
+   23. FITUR TAMBAHAN: Musik (kiri atas), NGL (kanan atas), Biodata
+---------------------------------------------------------------- */
+.navbar__left { display: flex; align-items: center; gap: 1rem; position: relative; }
+
+/* --- Tombol NGL (di sebelah tombol tema) --- */
+.ngl-btn {
+  display: inline-flex; align-items: center; gap: .45rem; height: 38px; padding: 0 .95rem;
+  border-radius: 999px; border: 1px solid var(--border); color: var(--ink);
+  font-size: .8rem; font-weight: 600; white-space: nowrap;
+  transition: border-color var(--dur-fast), color var(--dur-fast), background var(--dur-fast), transform var(--dur-fast);
+}
+.ngl-btn:hover { border-color: var(--c-accent); color: var(--c-accent); transform: translateY(-1px); }
+
+/* --- Pemutar musik --- */
+.music { position: relative; }
+.music__toggle {
+  display: inline-flex; align-items: center; gap: .5rem; height: 38px; padding: 0 .9rem;
+  border-radius: 999px; border: 1px solid var(--border); color: var(--ink);
+  font-size: .8rem; font-weight: 600;
+  transition: border-color var(--dur-fast), color var(--dur-fast);
+}
+.music__toggle:hover, .music__toggle[aria-expanded="true"] { border-color: var(--c-accent); color: var(--c-accent); }
+.music__eq { display: inline-flex; align-items: flex-end; gap: 2px; height: 14px; }
+.music__eq i { display: block; width: 3px; height: 4px; border-radius: 2px; background: currentColor; transition: height .2s; }
+.music__toggle:hover .music__eq i, .music__toggle[aria-expanded="true"] .music__eq i { animation: musicEq 1s ease-in-out infinite; }
+.music__eq i:nth-child(2) { animation-delay: .15s !important; }
+.music__eq i:nth-child(3) { animation-delay: .3s !important; }
+.music__eq i:nth-child(4) { animation-delay: .45s !important; }
+@keyframes musicEq { 0%, 100% { height: 4px; } 50% { height: 14px; } }
+
+.music__panel {
+  position: absolute; top: calc(100% + .9rem); left: 0; z-index: 810;
+  width: min(360px, calc(100vw - 2 * var(--space-gutter)));
+  padding: 1rem; border-radius: var(--radius-md);
+  background: var(--bg); border: 1px solid var(--border); box-shadow: var(--shadow-md);
+  opacity: 0; visibility: hidden; transform: translateY(-8px);
+  transition: opacity var(--dur-fast), transform var(--dur-fast), visibility 0s linear var(--dur-fast);
+}
+.music__panel.is-open { opacity: 1; visibility: visible; transform: translateY(0); transition-delay: 0s; }
+.music__head { display: flex; align-items: center; justify-content: space-between; gap: .75rem; margin-bottom: .75rem; }
+.music__title { font-size: .75rem; letter-spacing: .1em; text-transform: uppercase; font-weight: 600; color: var(--c-accent); }
+.music__open { font-size: .78rem; color: var(--ink-soft); }
+.music__open:hover { color: var(--c-accent); }
+.music__frame[hidden], .mp[hidden], .music__hint[hidden] { display: none; }
+.music__frame { min-height: 352px; border-radius: 12px; overflow: hidden; background: var(--bg-alt); }
+.music__frame iframe { display: block; width: 100%; height: 352px; border: 0; }
+.music__hint { margin-top: .6rem; font-size: .72rem; color: var(--ink-soft); }
+
+/* --- Tombol kampus --- */
+.about__campus { margin-top: 2rem; }
+
+@media (max-width: 900px) {
+  .ngl-btn__text { display: none; }
+  .ngl-btn { width: 38px; padding: 0; justify-content: center; }
+  .navbar__actions { gap: .6rem; }
+}
+@media (max-width: 480px) {
+  .music__label { display: none; }
+  .music__toggle { width: 38px; padding: 0; justify-content: center; }
+  .navbar__left { gap: .6rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .music__eq i { animation: none !important; }
+  .music__panel { transition: none; }
+}
+
+/* --- Navbar: beri jarak antar elemen --- */
+.navbar { gap: 1.5rem; }
+.navbar__links { gap: clamp(.9rem, 1.4vw, 2rem); margin-inline: auto; }
+.navbar__left { flex-shrink: 0; margin-right: .5rem; }
+.navbar__actions { flex-shrink: 0; margin-left: .5rem; gap: .75rem; }
+@media (max-width: 1400px) {
+  .ngl-btn__text, .music__label { display: none; }
+  .ngl-btn, .music__toggle { width: 38px; padding: 0; justify-content: center; }
+}
+
+/* --- Pemutar sendiri (lagu penuh) --- */
+.mp__now { display: flex; flex-direction: column; gap: .15rem; margin-bottom: .75rem; min-height: 2.6rem; }
+.mp__track { font-weight: 600; font-size: .95rem; }
+.mp__artist { font-size: .8rem; color: var(--ink-soft); }
+.mp__seek { width: 100%; accent-color: var(--c-accent); cursor: pointer; }
+.mp__times { display: flex; justify-content: space-between; font-size: .72rem; color: var(--ink-soft); margin-top: .15rem; }
+.mp__ctrl { display: flex; align-items: center; justify-content: center; gap: 1rem; margin: .75rem 0 1rem; }
+.mp__ctrl button { width: 38px; height: 38px; border-radius: 50%; border: 1px solid var(--border); color: var(--ink); font-size: .9rem; display: grid; place-items: center; transition: border-color var(--dur-fast), color var(--dur-fast); }
+.mp__ctrl button:hover { border-color: var(--c-accent); color: var(--c-accent); }
+.mp__ctrl .mp__play { width: 48px; height: 48px; background: var(--ink); color: var(--bg); border-color: var(--ink); }
+.mp__ctrl .mp__play:hover { background: var(--c-accent); border-color: var(--c-accent); color: #fff; }
+.mp__list { list-style: none; margin: 0; padding: 0; max-height: 200px; overflow-y: auto; border-top: 1px solid var(--border); }
+.mp__list button { display: flex; width: 100%; gap: .6rem; text-align: left; padding: .55rem .4rem; font-size: .82rem; border-bottom: 1px solid var(--border); color: var(--ink); }
+.mp__list button:hover { background: var(--bg-alt); }
+.mp__list .is-current button { color: var(--c-accent); font-weight: 600; }
+.mp__list .n { width: 1.4rem; color: var(--ink-soft); flex-shrink: 0; }
+
+/* --- Deskripsi project rata tengah --- */
+.project-card__body { text-align: center; }
+.project-card__stack, .project-card__links { justify-content: center; }
+
+/* --- Lightbox modern: gambar terang + bingkai + penjelasan --- */
+.lightbox__card {
+  position: relative; z-index: 1; margin: 0; width: fit-content; max-width: min(92vw, 980px);
+  display: flex; flex-direction: column; border-radius: 22px; padding: 10px;
+  background: linear-gradient(145deg, rgba(255,255,255,.16), rgba(255,255,255,.04));
+  border: 1px solid rgba(255,255,255,.28);
+  box-shadow: 0 0 0 1px rgba(59,130,246,.25), 0 30px 90px rgba(0,0,0,.6), 0 0 60px rgba(59,130,246,.18);
+  backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+  transform: translateY(18px) scale(.97); transition: transform .45s var(--ease-out);
+}
+.lightbox.is-open .lightbox__card { transform: none; }
+.lightbox__frame { border-radius: 14px; overflow: hidden; background: #fff; line-height: 0; }
+.lightbox__card img {
+  position: relative; z-index: 1; display: block; max-width: 100%; max-height: 66vh;
+  width: auto; height: auto; margin: 0 auto; border-radius: 0; filter: none; opacity: 1;
+}
+.lightbox__caption { padding: 1rem .9rem .6rem; text-align: center; color: #fff; }
+.lightbox__caption[hidden] { display: none; }
+.lightbox__tag {
+  display: inline-block; padding: .28rem .85rem; margin-bottom: .55rem; border-radius: 999px;
+  font-size: .68rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase;
+  color: #fff; background: var(--c-accent, #3b82f6);
+}
+.lightbox__tag[hidden], .lightbox__title[hidden] { display: none; }
+.lightbox__title { margin: 0; font-size: 1rem; line-height: 1.55; font-weight: 500; color: #f3f4f6; }
+.lightbox__overlay { background: rgba(8,10,16,.82); }
+.lightbox__close { z-index: 3; }
+@media (max-width: 480px) {
+  .di-caption { letter-spacing: .3em; padding-left: .3em; }
+  .lightbox__card { padding: 8px; border-radius: 18px; }
+  .lightbox__card img { max-height: 58vh; }
+}
+
+/* ================================================================
+   REVISI: judul rata kiri + deskripsi rata kanan-kiri (justify)
+   ================================================================ */
+.project-card__body, .project-modal__content,
+.proposal-card, .certificate-card__title { text-align: left; }
+.project-card__body h3, .project-modal__content h3,
+.proposal-card h3, .certificate-card__title { text-align: left; }
+.project-card__body p, .project-modal__content p,
+.experience__desc, .about__body, .proposal-card p {
+  text-align: justify; text-justify: inter-word;
+  hyphens: auto; -webkit-hyphens: auto; overflow-wrap: break-word;
+}
+.project-card__stack, .project-card__links { justify-content: flex-start; }
+.lightbox__caption { text-align: left; }
+.lightbox__title { text-align: justify; text-justify: inter-word; hyphens: auto; }

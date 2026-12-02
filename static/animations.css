@@ -116,18 +116,21 @@ body.is-loaded .fx-shield.is-off { opacity: 0; }
 .fx-trail { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 9996; }
 @media (hover: none), (pointer: coarse) { .fx-trail { display: none; } }
 
-/* Loader tampil terlebih dahulu; intro dokumenter dimulai setelah fase loading. */
+/* ---------- Loader asli disembunyikan selama intro dokumenter ---------- */
+html[data-intro="playing"] .loader:not(.is-hidden),
+html[data-intro="done"] .loader:not(.is-hidden) { display: none; }
+
 /* ================================================================
    INTRO DOKUMENTER
    ================================================================ */
 .doc-intro { position: fixed; inset: 0; z-index: 10000; overflow: hidden; cursor: pointer; color: #e9e5da; font-family: var(--font-display); }
-.doc-intro__half { position: absolute; left: 0; right: 0; height: 50.2%; background: #070707; will-change: transform; transition: transform 1.65s cubic-bezier(.22,1,.36,1) .18s; }
+.doc-intro__half { position: absolute; left: 0; right: 0; height: 50.2%; background: #070707; will-change: transform; transition: transform 1.15s cubic-bezier(.76,0,.24,1) .25s; }
 .doc-intro__half--top { top: 0; }
 .doc-intro__half--bottom { bottom: 0; }
 .doc-intro.is-opening .doc-intro__half--top { transform: translateY(-101%); }
 .doc-intro.is-opening .doc-intro__half--bottom { transform: translateY(101%); }
 
-.doc-intro__fx, .doc-intro__stage, .doc-intro__hud { transition: opacity 1s cubic-bezier(.22,1,.36,1); }
+.doc-intro__fx, .doc-intro__stage, .doc-intro__hud { transition: opacity .55s ease; }
 .doc-intro.is-opening .doc-intro__fx,
 .doc-intro.is-opening .doc-intro__stage,
 .doc-intro.is-opening .doc-intro__hud { opacity: 0; }
